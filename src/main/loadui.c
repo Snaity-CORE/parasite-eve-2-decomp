@@ -183,6 +183,9 @@ u8 loadUiPollDiskSwap(void)
             if (_gLoadUiDiskSwapRequiredDisc == GAME_MAIN_DISC_UNKNOWN) {
                 break;
             }
+#ifdef PC_PORT
+            pc_cd_want_disc(_gLoadUiDiskSwapRequiredDisc);
+#endif
             // Silence the loaded scene before borrowing its presentation for the prompt.
             sndEvtRequestMidiStop(LOAD_UI_DISK_SWAP_MIDI_ALL_SEQUENCES, LOAD_UI_DISK_SWAP_MIDI_FADE_TICKS);
             sndEvtRequestScriptStop(SOUND_BANK_TYPE_ALL_NON_AMBIENT, LOAD_UI_DISK_SWAP_SCRIPT_STOP_CONTROL);

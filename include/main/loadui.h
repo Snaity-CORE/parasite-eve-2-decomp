@@ -39,4 +39,12 @@ enum {
 /// completion does not reset the state byte for another check.
 u8 loadUiPollDiskSwap(void);
 
+#ifdef PC_PORT
+/// Tells the host's drive (runtime/cdrom.rs) which disc the prompt asks for
+/// (GAME_MAIN_DISC_1 or GAME_MAIN_DISC_2), so the disc change it makes for
+/// the game puts that disc in. A lid cycle the game waits for at any other
+/// time puts the same disc back.
+void pc_cd_want_disc(s32 disc);
+#endif
+
 #endif // MAIN_LOADUI_H
