@@ -53,6 +53,10 @@ s32 gCapConfirmedChoiceIndex;
 #include "gameplay/scene_runtime.h"
 
 #include "captions.h"
+#ifdef PC_PORT
+/* PC: what this file links is the interface (pc/ui_layer.h). */
+#include "pc/ui_layer.h"
+#endif
 
 /// Signed views of the u16 CAP stream's terminator, line break and spacer.
 ///

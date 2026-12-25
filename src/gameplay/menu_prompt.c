@@ -29,6 +29,10 @@
 #include "main/wipsys.h"
 
 #ifdef PC_PORT
+#include "pc/ui_layer.h"
+#endif
+
+#ifdef PC_PORT
 /* main/pc/menu.c: PE2PC's texts, listed for translators. */
 extern const u8 gPcTextLevel[];
 #endif

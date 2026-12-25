@@ -31,6 +31,10 @@
 #include "main/text.h"
 #include "main/ui.h"
 
+#ifdef PC_PORT
+#include "pc/ui_layer.h"
+#endif
+
 /// Pixel size of the item preview picture, laid out as a GTE short vector so
 /// `gte_gpf12` can scale both dimensions in one pass.
 typedef struct {

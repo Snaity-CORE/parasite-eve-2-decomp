@@ -143,6 +143,9 @@ SceneCombatState gSceneCombatState;
 
 #include "gameplay/scene_combat.h"
 #include "gameplay/world_targets.h"
+#ifdef PC_PORT
+#include "pc/ui_scene.h"
+#endif
 
 /// Lock scan modes and ranking scales; angles use 4096 units per turn.
 enum {
@@ -760,6 +763,9 @@ static void _worldTargetDrawReadouts(void)
                 displayAmount = WORLD_TARGET_READOUT_DISPLAY_MAX;
             }
 
+#ifdef PC_PORT
+            pcrt_UiSceneBegin(); /* the figure follows the target: the scene's */
+#endif
             // The largest displayed value has four digits plus NUL, within numberBuffer.
             request.x        = rightEdgeX;
             request.drawMode = TEXT_DRAW_FILL_ONLY;
@@ -781,6 +787,9 @@ static void _worldTargetDrawReadouts(void)
                 frameRect.w = WORLD_TARGET_READOUT_FRAME_WIDTH_2_DIGITS;
             }
             uiDrawRectFrame(&frameRect, WORLD_TARGET_READOUT_OT_INDEX, USER_INTERFACE_PANEL_TITLE_STYLE, NULL);
+#ifdef PC_PORT
+            pcrt_UiSceneEnd();
+#endif
 
             {
                 s16 framesLeft;

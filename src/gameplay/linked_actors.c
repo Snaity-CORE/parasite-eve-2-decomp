@@ -31,6 +31,11 @@
 #include "main/text.h"
 #include "main/ui.h"
 #include "main/wipsys.h"
+#ifdef PC_PORT
+/* PC: what this file links is the interface (pc/ui_layer.h), but for the
+   area wireframe, drawn in the world. */
+#include "pc/ui_layer.h"
+#endif
 
 /// Scratch-stack workspace for drawing the wireframe of a Parasite Energy area.
 ///
@@ -171,6 +176,9 @@ static inline void _attachmentAreaWireframeEmitSegment(const _AttachmentAreaWire
     setLineF2(line);
     addPrim(GPU_ORDERING_TABLE_ENTRY_AT_DEPTH(scratch->orderingDepth),
             line);
+#ifdef PC_PORT
+    pcrt_ScenePrim(line); /* drawn in the world, not on the screen */
+#endif
 }
 
 void attachmentDrawAreaWireframe(s32 unused, s32 radius, s32 extent, s32 options)

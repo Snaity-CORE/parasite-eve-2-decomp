@@ -36,6 +36,7 @@
 #include "../fs.h"
 #include "../mc.h"
 #include "../task.h"
+#include "pc/ui_scene.h"
 
 /* The host's side (pause_menu.rs). */
 extern void pc_menu_available(s32 available);
@@ -153,6 +154,63 @@ static s32 _pcMenuCanSave(void)
 static s32 _pcMenuCanQuitToTitle(void)
 {
     return gDisplayState.gameMode == DISPLAY_GAME_ACTIVE && gDisplayState.gameRunning != 0;
+}
+
+/// Whether the game is in the field: playing, with no menu or dialog open
+/// or pending. Going from room to room (stage.c's DISPLAY_MODE_DESCRIPTOR,
+/// a few seconds each time, most of them with the game modal while the
+/// room loads) is still the field, and so is the game's own menu over its
+/// frozen frame (gPcGameMenuOpen), but not a new area's loading screen
+/// (fs.c's gameFlowBeginLoadScreen until it ends). The host's 16:9 view
+/// enlarges the scene only then.
+int gPcGameMenuOpen;
+
+/// pc_game_in_field when this menu opened: kept while it is up, the picture
+/// behind it being the one the game showed.
+static s32 _gPcMenuInField;
+
+s32 pc_game_in_field(void)
+{
+    if (_gPcMenuState != PC_MENU_CLOSED) {
+        return _gPcMenuInField;
+    }
+    if (gPcGameMenuOpen) {
+        return 1;
+    }
+    // The field comes after an area's loading screen: until the first one
+    // since the game started, what shows is the title's or the memory card's.
+    static s32 areaLoaded;
+
+    if (gDisplayState.gameRunning == 0) {
+        areaLoaded = 0;
+        return 0;
+    }
+    if (gCdCmdQueue.bootLoadActive) {
+        areaLoaded = 1;
+        return 0;
+    }
+    if (!areaLoaded) {
+        return 0;
+    }
+    if (gDisplayState.pendingMode == DISPLAY_MODE_DESCRIPTOR) {
+        return 1;
+    }
+    // The game's menu asked for (its task sets gPcGameMenuOpen when it
+    // starts, a frame later); not the map, which stays 4:3.
+    if ((gDisplayState.pendingMode & DISPLAY_MODE_MENU_GROUP_MASK) == DISPLAY_MODE_GAME_MENU_GROUP &&
+        gDisplayState.pendingMode != DISPLAY_MODE_MAP) {
+        return 1;
+    }
+    return gDisplayState.gameMode == DISPLAY_GAME_ACTIVE && gDisplayState.pendingMode == DISPLAY_MODE_NONE;
+}
+
+/// Whether everything drawn now belongs to the interface: the game's menu
+/// is up and the frame is held (no field drawn). The frozen scene is then
+/// uploaded to the draw buffer, not drawn, and every packet (panels, the
+/// portrait, the weapon icons) is the menu's.
+s32 pc_game_all_ui(void)
+{
+    return gPcGameMenuOpen && (gDisplayState.control.flags.flipMode & 0xF) != DISPLAY_FLIP_FULL;
 }
 
 /// Widens `panel` (kept centred) to hold its title: the game's dialogs fit
@@ -444,6 +502,7 @@ static void _pcMenuOpen(void)
 {
     RECT area;
 
+    _gPcMenuInField = pc_game_in_field();
     // The last picture drawn, kept to be drawn again behind the menu.
     DrawSync(0);
     area   = gDisplayState.drawEnv[gDisplayState.otBuffer].clip;

@@ -1,5 +1,6 @@
 #ifdef PC_PORT
 #include <psyq/stdio.h>
+#include "pc/ui_scene.h"
 #endif
 #include "main/stage.h"
 
@@ -307,6 +308,10 @@ static inline void _stageAppendFadeOverlay(void)
 
     addPrim(&gGpuCurrentOt[otIndex], tile);
     addPrim(&gGpuCurrentOt[otIndex], drawModePacket);
+#ifdef PC_PORT
+    pcrt_FadePrim(tile);
+    pcrt_FadePrim(drawModePacket);
+#endif
 }
 
 /// Advances the stage fade by nominal frame ticks and links its grey blend tile.

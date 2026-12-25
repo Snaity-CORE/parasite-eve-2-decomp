@@ -39,6 +39,10 @@
 #include "main/text.h"
 #include "main/ui.h"
 #include "main/wipsys.h"
+#ifdef PC_PORT
+/* PC: what this file links is the interface (pc/ui_layer.h). */
+#include "pc/ui_layer.h"
+#endif
 
 /// Byte mask that consumes the PE task's target/self-effect application request.
 ///
