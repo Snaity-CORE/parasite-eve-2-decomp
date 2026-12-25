@@ -34,6 +34,10 @@
 #include "main/wipsys.h"
 
 #ifdef PC_PORT
+#include "pc/ui_layer.h"
+#endif
+
+#ifdef PC_PORT
 /* The options a replay keeps (controls.rs): bits 6 unified boxes, 8 full
  * inventory to the item box. */
 extern u32 pc_input_options(void);
@@ -2158,6 +2162,11 @@ static inline void _fadeQueueDisplayTransitionOverlay(const s16* fadeStep, s32 y
     setlen(blendCommand, ARRAY_SIZE(blendCommand->code));
     blendCommand->code[0] = FADE_DISPLAY_DRAW_MODE;
     addPrim(&gGpuCurrentOt[otIndex], blendCommand);
+#ifdef PC_PORT
+    // The world's fade: over the whole picture, not the menu's frame.
+    pcrt_ScenePrim(fadeTile);
+    pcrt_ScenePrim(blendCommand);
+#endif
 }
 
 void fadeDisplayTransitionTask(Task* task)

@@ -35,6 +35,10 @@
 #include "main/ui.h"
 #include "main/wipsys.h"
 
+#ifdef PC_PORT
+#include "pc/ui_scene.h"
+#endif
+
 const u8* const* gItemMenuEquipmentStatLabels;
 
 u16 gItemMenuEquipmentDetailOpen;
@@ -736,6 +740,10 @@ void menuRootTask(Task* task)
                 gItemMenuPreviousSecondaryItemId = equipmentGetWeaponLoad(player->weapon + (EQUIPMENT_WEAPON_ITEM_FIRST - 1))->secondaryItemId;
             }
             inventoryUpdateIceBag();
+#ifdef PC_PORT
+            // The map is drawn by its own overlays, unmarked: it stays 4:3.
+            gPcGameMenuOpen = task->spawnArg1.value != DISPLAY_MODE_MAP;
+#endif
             task->killCountdown = 1;
             task->state         = ITEM_MENU_ROOT_WAIT_CAPTURE_FADE;
             if ((task->spawnArg1.value == ITEM_MENU_ROOT_REQUEST_ATTACHMENTS) || (task->spawnArg1.value == ITEM_MENU_ROOT_REQUEST_GALLERY_WEAPON)) {
@@ -923,6 +931,9 @@ void menuRootTask(Task* task)
             displaySetFrameTiming(DISPLAY_TIMING_TWO_VBLANKS);
             gDisplayState.keepGraphics = 0;
             gGameSession->uiOpen       = 0;
+#ifdef PC_PORT
+            gPcGameMenuOpen = 0;
+#endif
             gpuResetAndInvalidateModelBuffers();
             if (stageGetLoadBuffersCleared() == 0) {
                 stageRequestModeTaskExit();

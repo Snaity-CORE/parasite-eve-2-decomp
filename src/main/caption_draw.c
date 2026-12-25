@@ -9,6 +9,10 @@
 #include "main/display.h"
 #include "display.h"
 #include "main/text.h"
+#ifdef PC_PORT
+/* PC: what this file links is the interface (pc/ui_layer.h). */
+#include "pc/ui_layer.h"
+#endif
 
 /// Ordering-table tags used by the caption and fade-tile page commands.
 enum {

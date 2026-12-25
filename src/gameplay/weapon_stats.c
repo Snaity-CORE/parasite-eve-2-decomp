@@ -25,6 +25,10 @@
 #include "main/ui.h"
 #include "main/wipsys.h"
 
+#ifdef PC_PORT
+#include "pc/ui_layer.h"
+#endif
+
 /// Catalog domains and comparison graphics used by the equipment choices.
 enum {
     ITEM_MENU_ARMOR_ITEM_FIRST                  = 0x60,

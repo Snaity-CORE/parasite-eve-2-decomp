@@ -67,6 +67,10 @@
 
 #include "rooms/shelter_b1_underground_parking.h"
 
+#ifdef PC_PORT
+#include "pc/ui_layer.h"
+#endif
+
 /// Workspace in which the map screen's area-shape pass scales one model vertex onto the map.
 ///
 /// A `MenuMapAreaShape` model lies flat in its X/Z plane, in units the stage's
