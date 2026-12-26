@@ -95,6 +95,7 @@ static inline void _displayConfigureSmallTaskBuffers(void)
 }
 
 #ifdef PC_PORT
+#include "main/areas.h"
 #include "main/fs.h"
 
 /* The options a replay keeps (controls.rs): bits 2 fast camera changes
@@ -108,7 +109,16 @@ extern u32 pc_input_options(void);
 /// ahead of the music streamed with it.
 s32 pc_camera_change_held(void)
 {
-    return gDisplayState.control.flags.flipMode == DISPLAY_FLIP_HOLD && gCdCmdQueue.paceToSceneTiming == 0;
+    if (gDisplayState.control.flags.flipMode != DISPLAY_FLIP_HOLD || gCdCmdQueue.paceToSceneTiming != 0) {
+        return 0;
+    }
+    // Brahman's intro can reach its one-shot music cue before sequence 94
+    // has loaded. Keep the original timing across its camera changes.
+    if (gGameSession && gGameSession->location.stage == GAME_STAGE_MINE_SHELTER &&
+        gGameSession->location.area == GAME_AREA_SHELTER_R48 && gGameSession->location.roomState == 1) {
+        return 0;
+    }
+    return 1;
 }
 #endif
 

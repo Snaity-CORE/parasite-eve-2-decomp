@@ -412,6 +412,9 @@ void directionResolveWarp(void)
 }
 
 #ifdef PC_PORT
+#include "main/areas.h"
+#include "main/session_types.h"
+
 /* The options a replay keeps (controls.rs): bit 5 fast doors. */
 extern u32 pc_input_options(void);
 #endif
@@ -422,7 +425,9 @@ void directionAwaitWarpSound(void)
 #ifdef PC_PORT
     /* PC: fast doors. The room changes while the door's sound plays on,
      * instead of after it (about a second and a half). */
-    if (pc_input_options() & 32) {
+    // Keep the normal departure wait on the way into Brahman's intro.
+    if ((pc_input_options() & 32) &&
+        !(gGameSession->location.stage == GAME_STAGE_MINE_SHELTER && gDirectionWarpRequest.areaId == GAME_AREA_SHELTER_R48)) {
         gDirectionActionPhase++;
         return;
     }
