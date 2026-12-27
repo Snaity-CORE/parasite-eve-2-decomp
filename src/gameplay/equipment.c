@@ -35,6 +35,12 @@ enum {
     INVENTORY_ITEM_MP5A5_TWO_CLIP_HOLDERS = 0x9F,
 };
 
+#ifdef PC_PORT
+/* The PC port's cheat ([cheats] infinite_ammo): firing spends nothing, as
+ * with the save's own cheat mode, without that mode's other effects. */
+extern s32 pc_cheat_infinite_ammo(void);
+#endif
+
 /// Spends one loaded weapon unit and records its use in the live save.
 ///
 /// Callers must exclude cheat mode and supply a nonzero `loadedQuantity`.
@@ -46,6 +52,11 @@ static inline void _equipmentConsumeLoadedUnit(u8* loadedQuantity, s32 consumabl
 {
     enum { EQUIPMENT_WEAPON_USE_COUNT_MAX = 999999 };
 
+#ifdef PC_PORT
+    if (pc_cheat_infinite_ammo()) {
+        return;
+    }
+#endif
     (*loadedQuantity)--;
     inventoryConsumeFirstStack(&gMcSaveData[MEMORY_CARD_SAVE_LIVE].state.carriedItems, consumableItemId, 1);
     if (*weaponUseCount < EQUIPMENT_WEAPON_USE_COUNT_MAX) {

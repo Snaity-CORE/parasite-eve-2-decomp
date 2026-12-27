@@ -147,6 +147,11 @@ void sceneBattleStartTransitionTask(Task* task)
  * drawn; each award stays within its halfword. */
 extern s32 pc_cheat_exp_multiplier(void);
 extern s32 pc_cheat_bp_multiplier(void);
+/* recovery_multiplier: the HP and MP a won battle gives back (its MP and the
+ * armour's recovery bonuses) multiplied; restore_after_battle: a won battle
+ * leaves HP and MP full. */
+extern s32 pc_cheat_recovery_multiplier(void);
+extern s32 pc_cheat_restore_after_battle(void);
 
 static s16 _itemMenuPcMultipliedReward(s32 reward, s32 multiplier)
 {
@@ -154,6 +159,27 @@ static s16 _itemMenuPcMultipliedReward(s32 reward, s32 multiplier)
     s32 award = reward * multiplier;
 
     return (s16)(award > ITEM_MENU_PC_REWARD_MAX ? ITEM_MENU_PC_REWARD_MAX : award);
+}
+
+/// Multiplies a won battle's MP award and armour recoveries, as drawn. The
+/// armour's HP was already added (and capped): the difference is added.
+static void _itemMenuPcMultiplyRecovery(PlayerStatus* player, s32 multiplier)
+{
+    s16 hpRecovery;
+    s32 hp;
+
+    if (_gItemMenuBattleResultMpGain > 0) {
+        _gItemMenuBattleResultMpGain = _itemMenuPcMultipliedReward(_gItemMenuBattleResultMpGain, multiplier);
+    }
+    if (_gItemMenuBattleResultMpRecovery > 0) {
+        _gItemMenuBattleResultMpRecovery = _itemMenuPcMultipliedReward(_gItemMenuBattleResultMpRecovery, multiplier);
+    }
+    if (_gItemMenuBattleResultHpRecovery > 0) {
+        hpRecovery = _itemMenuPcMultipliedReward(_gItemMenuBattleResultHpRecovery, multiplier);
+        hp         = player->hp + (hpRecovery - _gItemMenuBattleResultHpRecovery);
+        player->hp = (hp >= player->hpMax) ? player->hpMax : hp;
+        _gItemMenuBattleResultHpRecovery = hpRecovery;
+    }
 }
 #endif
 
@@ -231,6 +257,11 @@ void itemMenuBattleResultTask(Task* task)
                     player->hp = player->hpMax;
                 }
             }
+#ifdef PC_PORT
+            if (pc_cheat_recovery_multiplier() > 1) {
+                _itemMenuPcMultiplyRecovery(player, pc_cheat_recovery_multiplier());
+            }
+#endif
         } else {
             _gItemMenuBattleResultExpGain    = 0;
             _gItemMenuBattleResultBpDelta    = ITEM_MENU_BATTLE_ESCAPE_BP_PENALTY;
@@ -253,6 +284,12 @@ void itemMenuBattleResultTask(Task* task)
         if (player->mp > player->mpMax) {
             player->mp = player->mpMax;
         }
+#ifdef PC_PORT
+        if (task->spawnArg1.value == ITEM_MENU_BATTLE_WON && pc_cheat_restore_after_battle()) {
+            player->hp = player->hpMax;
+            player->mp = player->mpMax;
+        }
+#endif
         task->killCountdown = 0;
         task->state++;
     }
