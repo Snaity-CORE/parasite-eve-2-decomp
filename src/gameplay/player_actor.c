@@ -8173,6 +8173,59 @@ static s32 _playerActorTryStartAutomaticReload(Task* task, s32 attackButton)
     return reloadStarted;
 }
 
+#ifdef PC_PORT
+/// PC: whether reloading the selected load now would put more rounds in it
+/// (stock beyond what is loaded, and room for it). Tries the game's own load
+/// and puts the load back as it was.
+static s32 _playerActorPcReloadAddsRounds(s32 weaponItemId, s32 loadSelection)
+{
+    EquipmentWeaponLoad* weaponLoad;
+    EquipmentWeaponLoad  savedLoad;
+    s32                  consumableItemId;
+    s32                  loadedQuantity;
+    s32                  reloadedQuantity;
+
+    weaponLoad = &gMcSaveData[MEMORY_CARD_SAVE_LIVE].state.weaponItems[weaponItemId - EQUIPMENT_WEAPON_ITEM_FIRST];
+    savedLoad  = *weaponLoad;
+    if (loadSelection == EQUIPMENT_WEAPON_SUPPLY_PRIMARY) {
+        consumableItemId = weaponLoad->primaryItemId;
+        loadedQuantity   = weaponLoad->primaryQty;
+    } else {
+        consumableItemId = weaponLoad->secondaryItemId;
+        loadedQuantity   = weaponLoad->secondaryQty;
+    }
+    if (consumableItemId == INVENTORY_ITEM_NONE || consumableItemId == EQUIPMENT_WEAPON_SECONDARY_UNAVAILABLE) {
+        return false;
+    }
+    reloadedQuantity = equipmentLoadWeaponConsumable(&gMcSaveData[MEMORY_CARD_SAVE_LIVE].state.carriedItems, weaponItemId, consumableItemId, EQUIPMENT_WEAPON_LOAD_TO_CAPACITY);
+    *weaponLoad      = savedLoad;
+    return reloadedQuantity > loadedQuantity;
+}
+
+/// PC: R3 (the reload key, D on the keyboard) reloads the weapon while aiming,
+/// through the game's automatic reload: its animation, sound and ammunition.
+/// Only when that adds rounds; R3 does nothing in the game otherwise. True
+/// when a reload started.
+static s32 _playerActorPcTryManualReload(Task* task)
+{
+    GameActor* actor;
+    s32        loadMask;
+    s32        loadSelection;
+
+    actor = task->work;
+    if ((actor->padPressed & PAD_BUTTON_R3) == 0 || actor->attackControl.cooldownTicks != 0 ||
+        animationGetCurrentRecord(&actor->animationContext, actor->animationSlots + 1) == NULL) {
+        return false;
+    }
+    loadMask      = _gPlayerActorWeaponUsesSelectedLoads[gPlayerStatus.weapon] != 0 ? actor->attackButton : PLAYER_ACTOR_WEAPON_LOAD_PRIMARY;
+    loadSelection = loadMask != PLAYER_ACTOR_ATTACK_BUTTON_PRIMARY;
+    if (!_playerActorPcReloadAddsRounds(gPlayerStatus.weapon + EQUIPMENT_WEAPON_ITEM_FIRST - 1, loadSelection)) {
+        return false;
+    }
+    return _playerActorTryStartAutomaticReload(task, loadMask);
+}
+#endif
+
 void playerActorResetWeaponAttack(Task* task, s32 weaponId, s32 unusedArgument)
 {
     enum {
@@ -8530,6 +8583,13 @@ static void _playerActorNormalState2(Task* task)
     }
     // A pending PE action takes priority over target tracking and fire input.
     if (_playerActorTryEnterPeAction(task) == 0) {
+#ifdef PC_PORT
+        // A reload started here owns the frame, as an automatic one does.
+        if (_playerActorPcTryManualReload(task)) {
+            playerActorPlayFootstepCue(task);
+            return;
+        }
+#endif
         if ((actor->padHeld & PLAYER_ACTOR_AIM_DIRECTION_BUTTONS) == 0) {
             playerActorTrackLockTarget(task);
         }
