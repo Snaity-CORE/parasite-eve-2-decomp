@@ -3206,11 +3206,36 @@ void uiDrawFlatCaret(const UiPanel* panel, s32 tipX, s32 tipY, u32 colorRgb, s32
     addPrim(&orderingTable[panel->otIndex.signedValue + USER_INTERFACE_CARET_OT_OFFSET], caret);
 }
 
+#ifdef PC_PORT
+/* PC: the game's Configuration (the title) and its menu's Options open
+ * PE2PC's Options instead, the game's own options among them (pc/menu.c). */
+extern void pcMenuOpenOptions(void);
+extern void pcMenuUpdateGameOptionsPanel(Task* owningTask);
+extern int  gPcGameMenuOpen;
+#endif
+
 void uiUpdateOptionsAfterLoadTask(Task* owningTask)
 {
     UiObject* object;
 
     object = owningTask->spawnArg2.pointer;
+#ifdef PC_PORT
+    // The game's menu holds its frame: the Options draw in its own panel.
+    if (gPcGameMenuOpen) {
+        if (cdCmdIsIdle() != 0) {
+            pcMenuUpdateGameOptionsPanel(owningTask);
+        } else {
+            object->panel.animationTicks += gDisplayState.frameTicks;
+        }
+        return;
+    }
+    // The title: the Options as the pause menu shows them.
+    if (object->result == USER_INTERFACE_RESULT_NONE) {
+        pcMenuOpenOptions();
+        object->result = USER_INTERFACE_RESULT_CONFIRM;
+    }
+    return;
+#endif
     if (cdCmdIsIdle() != 0) {
         optionsUpdateMenuTask(owningTask);
         return;
@@ -3351,6 +3376,22 @@ static struct {
     s32    cursorX;
     s32    cursorY;
 } _gPcUiSaved;
+
+/// A header line above a list's rows (the Options' Keyboard and Controller
+/// pages): `inset` pixels kept clear at the top of its panel's content.
+void pcUiListSetTopInset(UiList* list, const UiPanel* panel, s32 inset)
+{
+    _uiRefreshListViewportWithInset(list, panel, inset);
+}
+
+/// A row drawn outside a list's rows (the Options' fixed "Default
+/// controls"): the list's highlight and cursor on the row ending at
+/// `rowBottom`, in its panel's content pixels.
+void pcUiDrawListHighlight(const UiList* list, UiPanel* panel, s32 rowBottom)
+{
+    _uiDrawListHighlight(list, panel, rowBottom, 0);
+    _uiListMoveCursor(panel, panel->contentLeft.signedValue, rowBottom - (list->rowHeight - 1) / 2 - 1);
+}
 
 void pcUiSaveState(void)
 {
