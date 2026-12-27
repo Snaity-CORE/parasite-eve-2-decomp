@@ -2075,6 +2075,12 @@ s32 pcCarriedRowCount(void);
 /// normal one (rows from 0), each update (pad_input.c).
 void pcSyncCarriedRows(void);
 
+/// PC: a full New Game+ replay that starts in the shooting gallery keeps the
+/// gallery's weapon loads; leaving it puts the cleared run's back
+/// (item_inventory.c).
+void pcApplyPendingRunLoads(void);
+void pcApplyPendingRunLoadsOnLeave(void);
+
 /// PC: the range every item box shows with unified boxes (item_menu.c).
 InventoryItemRange* pcUnifiedBoxRange(void);
 #endif

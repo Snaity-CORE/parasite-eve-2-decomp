@@ -735,6 +735,9 @@ void inventoryRestoreCarriedLoadout(void)
     gAttachmentState.activeIndex = ATTACHMENT_INDEX_PYROKINESIS;
     gPlayerStatus.hp             = gPlayerStatus.hpMax;
     gPlayerStatus.mp             = gPlayerStatus.mpMax;
+#ifdef PC_PORT
+    pcApplyPendingRunLoadsOnLeave();
+#endif
     equipmentInitializeWeaponSupplies();
 }
 

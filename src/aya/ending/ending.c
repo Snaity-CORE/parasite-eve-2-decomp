@@ -881,6 +881,56 @@ static inline void _endingRetainShopAbilityLevel(s32 abilitySlot, const u8* lear
     }
 }
 
+#ifdef PC_PORT
+/* The options a replay keeps (controls.rs): bit 11 the full New Game+. */
+extern u32 pc_input_options(void);
+
+enum { ENDING_PC_FULL_NEW_GAME_PLUS = 1 << 11 };
+
+/// PC: the full New Game+ ([gameplay] full_new_game_plus). The replay save
+/// keeps the cleared run's carried rows with their weapon loads, its Parasite
+/// Energy levels, permanent HP and MP bonuses and item levels, and the BP the
+/// player had (with the extra bonus) instead of the carried items' worth; EXP
+/// stays the game's. The held weapon stays the game's M93R: the replay's first
+/// room builds the player's gun from it before the gallery equips its own, so
+/// any other weapon there builds a model that was never loaded.
+/// inventoryInitializeNewGame puts the run back when the replay starts.
+static void _endingPcCarryOver(const McSaveData* completedSave, s32 bp)
+{
+    enum { ENDING_PC_MAX_STARTING_BALANCE = 9999999 };
+    McSaveState*              state;
+    const InventoryItemRange* carried;
+    s32                       index;
+
+    state   = &gMcSaveData[MEMORY_CARD_SAVE_LIVE].state;
+    carried = &completedSave->state.carriedItems;
+    if (carried->tableId != INVENTORY_ITEM_TABLE_SAVED || carried->firstRow != 0) {
+        return;
+    }
+    for (index = 0; index < carried->rowCount; index++) {
+        state->itemRows[index] = completedSave->state.itemRows[index];
+    }
+    state->carriedItems = *carried;
+    for (index = 0; index < ARRAY_SIZE(state->weaponItems); index++) {
+        state->weaponItems[index] = completedSave->state.weaponItems[index];
+    }
+    for (index = 0; index < ARRAY_SIZE(state->attachLevels); index++) {
+        state->attachLevels[index] = completedSave->state.attachLevels[index];
+    }
+    for (index = 0; index < ARRAY_SIZE(state->itemLevelBonus); index++) {
+        state->itemLevelBonus[index] = completedSave->state.itemLevelBonus[index];
+    }
+    state->hpBonus = completedSave->state.hpBonus;
+    state->mpBonus = completedSave->state.mpBonus;
+    bp += gEndingTotals.extraBonusBp;
+    if (bp > ENDING_PC_MAX_STARTING_BALANCE) {
+        bp = ENDING_PC_MAX_STARTING_BALANCE;
+    }
+    gPlayerStatus.bp = bp;
+    state->playerBp  = bp;
+}
+#endif
+
 void endingPrepareClearedSave(void)
 {
     enum {
@@ -903,10 +953,16 @@ void endingPrepareClearedSave(void)
     s32           abilitySlot;
     s32           nextBp;
     s32           nextExp;
+#ifdef PC_PORT
+    s32 completedBp;
+#endif
 
     // Reset run progress, then restore persistent options and history.
     playerStatus  = &gPlayerStatus;
     completedSave = gMcSaveData[MEMORY_CARD_SAVE_LIVE];
+#ifdef PC_PORT
+    completedBp = playerStatus->bp;
+#endif
     mcResetSaveData();
     newSave                     = &gMcSaveData[MEMORY_CARD_SAVE_LIVE];
     newSave->state.clearCount   = completedSave.state.clearCount;
@@ -980,4 +1036,9 @@ void endingPrepareClearedSave(void)
     if (gEndingTotals.shopTier >= 0) {
         gMcSaveData[MEMORY_CARD_SAVE_LIVE].state.shopTiers |= 1 << gEndingTotals.shopTier;
     }
+#ifdef PC_PORT
+    if (pc_input_options() & ENDING_PC_FULL_NEW_GAME_PLUS) {
+        _endingPcCarryOver(&completedSave, completedBp);
+    }
+#endif
 }

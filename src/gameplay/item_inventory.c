@@ -151,6 +151,144 @@ static inline void _equipmentInitializeNewGameWeaponLoads(void)
     equipmentInitializeWeaponSupplies();
 }
 
+#ifdef PC_PORT
+#include "item_use.h"
+
+/* PC: the full New Game+ ([gameplay] full_new_game_plus, ending.c in the
+ * fork's aya/ending). A replay save made with it keeps the cleared run's
+ * carried rows, weapon loads and Parasite Energy levels, where the game's
+ * own replay save has no carried rows at all; the new game's setup then
+ * puts them back over the starting loadout. The shooting gallery, where the
+ * replay starts, keeps its own training loadout as in the game; leaving it
+ * brings the run's rows back with their equipped armour, and the run's
+ * weapon loads with them. No weapon is held after the gallery, as in the
+ * game's replay; an M93R is given when the run carries none and there is
+ * room. The item boxes still start as a new game's (with no M93R in them). */
+enum { PC_CARRIED_RUN_ROWS_MAX = 30 };
+
+typedef struct {
+    InventoryItemRow    rows[PC_CARRIED_RUN_ROWS_MAX];
+    s32                 rowCount;
+    EquipmentWeaponLoad loads[ARRAY_SIZE(gMcSaveData[MEMORY_CARD_SAVE_LIVE].state.weaponItems)];
+    u8                  levels[ARRAY_SIZE(gMcSaveData[MEMORY_CARD_SAVE_LIVE].state.attachLevels)];
+} PcCarriedRun;
+
+/// Copies a carried-over run out of the live save before the new game's
+/// setup clears it; false (nothing copied) for any other save.
+static s32 _pcTakeCarriedRun(PcCarriedRun* run)
+{
+    McSaveState*              state;
+    const InventoryItemRange* carried;
+    s32                       index;
+    s32                       any;
+
+    state   = &gMcSaveData[MEMORY_CARD_SAVE_LIVE].state;
+    carried = &state->carriedItems;
+    if (state->clearCount <= 0 || carried->tableId != INVENTORY_ITEM_TABLE_SAVED || carried->firstRow != 0) {
+        return false;
+    }
+    run->rowCount = carried->rowCount > PC_CARRIED_RUN_ROWS_MAX ? PC_CARRIED_RUN_ROWS_MAX : carried->rowCount;
+    any           = false;
+    for (index = 0; index < run->rowCount; index++) {
+        run->rows[index] = state->itemRows[index];
+        if (run->rows[index].itemId != INVENTORY_ITEM_NONE) {
+            any = true;
+        }
+    }
+    if (!any) {
+        return false;
+    }
+    for (index = 0; index < ARRAY_SIZE(run->loads); index++) {
+        run->loads[index] = state->weaponItems[index];
+    }
+    for (index = 0; index < ARRAY_SIZE(run->levels); index++) {
+        run->levels[index] = state->attachLevels[index];
+    }
+    return true;
+}
+
+/// The run's weapon loads while a replay is in the shooting gallery.
+static EquipmentWeaponLoad _gPcPendingRunLoads[ARRAY_SIZE(gMcSaveData[MEMORY_CARD_SAVE_LIVE].state.weaponItems)];
+static s32                 _gPcRunLoadsPending;
+
+void pcApplyPendingRunLoads(void)
+{
+    s32 index;
+
+    for (index = 0; index < ARRAY_SIZE(_gPcPendingRunLoads); index++) {
+        gMcSaveData[MEMORY_CARD_SAVE_LIVE].state.weaponItems[index] = _gPcPendingRunLoads[index];
+    }
+    _gPcRunLoadsPending = false;
+}
+
+void pcApplyPendingRunLoadsOnLeave(void)
+{
+    if (_gPcRunLoadsPending) {
+        pcApplyPendingRunLoads();
+    }
+}
+
+/// Puts a carried-over run back after the new game's setup, equipping its
+/// armour without the equip path's detaching and unloading.
+static void _pcRestoreCarriedRun(const PcCarriedRun* run)
+{
+    enum { PC_ARMOR_ITEM_FIRST = 0x60, PC_ARMOR_ITEM_COUNT = 0x20, PC_M93R_ITEM_ID = 0x81 };
+    McSaveState*        state;
+    PlayerStatus*       status;
+    InventoryItemRange  normalRange;
+    s32                 index;
+    s32                 itemId;
+
+    state  = &gMcSaveData[MEMORY_CARD_SAVE_LIVE].state;
+    status = &gPlayerStatus;
+    for (index = 0; index < run->rowCount; index++) {
+        state->itemRows[index] = run->rows[index];
+    }
+    for (index = 0; index < ARRAY_SIZE(run->levels); index++) {
+        state->attachLevels[index] = run->levels[index];
+    }
+    // A replay that starts in the shooting gallery carries the training range
+    // and its own equipment; the normal rows come back when the player leaves.
+    normalRange.firstRow = 0;
+    normalRange.rowCount = pcCarriedRowCount();
+    normalRange.tableId  = INVENTORY_ITEM_TABLE_SAVED;
+    for (index = 0; index < normalRange.rowCount; index++) {
+        if (state->itemRows[index].itemId == PC_M93R_ITEM_ID) {
+            break;
+        }
+    }
+    if (index == normalRange.rowCount) {
+        inventoryGiveItem(&normalRange, PC_M93R_ITEM_ID, 1);
+    }
+    // The rows and levels above live apart from the gallery's, but the gallery
+    // keeps its guns' ammunition in the same weapon loads: the run's loads wait
+    // until the player leaves (inventoryRestoreCarriedLoadout), so the gallery
+    // plays as the game's replay does.
+    for (index = 0; index < ARRAY_SIZE(run->loads); index++) {
+        _gPcPendingRunLoads[index] = run->loads[index];
+    }
+    if (state->carriedItems.firstRow != 0) {
+        _gPcRunLoadsPending = true;
+        return;
+    }
+    pcApplyPendingRunLoads();
+    pcSyncCarriedRows();
+
+    status->armor  = PLAYER_STATUS_EQUIPMENT_NONE;
+    status->weapon = PLAYER_STATUS_EQUIPMENT_NONE;
+    for (index = 0; index < run->rowCount; index++) {
+        itemId = run->rows[index].itemId;
+        if ((u32)(itemId - PC_ARMOR_ITEM_FIRST) < PC_ARMOR_ITEM_COUNT && run->rows[index].attachSlot == INVENTORY_ATTACHMENT_EQUIPPED_ARMOR) {
+            status->armor = itemId - (PC_ARMOR_ITEM_FIRST - 1);
+        }
+    }
+    equipmentRecalculateMaxHp();
+    equipmentRecalculateMaxMp();
+    status->hp = status->hpMax;
+    status->mp = status->mpMax;
+}
+#endif
+
 void inventoryInitializeNewGame(void)
 {
     enum {
@@ -178,6 +316,13 @@ void inventoryInitializeNewGame(void)
     s32                        rowIndex;
     s32                        pageIndex;
     s32                        columnIndex;
+#ifdef PC_PORT
+    PcCarriedRun carriedRun;
+    s32          carriesRun;
+
+    carriesRun          = _pcTakeCarriedRun(&carriedRun);
+    _gPcRunLoadsPending = false;
+#endif
 
     // Reset saved rows and identification; attachment bytes in empty rows survive.
     for (rowIndex = 0, itemRow = gMcSaveData[MEMORY_CARD_SAVE_LIVE].state.itemRows; rowIndex < ARRAY_SIZE(gMcSaveData[MEMORY_CARD_SAVE_LIVE].state.itemRows); rowIndex++) {
@@ -245,6 +390,11 @@ void inventoryInitializeNewGame(void)
         inventoryGiveItem(&gMcSaveData[MEMORY_CARD_SAVE_LIVE].state.carriedItems, INVENTORY_NEW_GAME_ITEM_M93R, 1);
         equipmentEquipCarriedWeapon(INVENTORY_NEW_GAME_ITEM_M93R);
     }
+#ifdef PC_PORT
+    if (carriesRun) {
+        _pcRestoreCarriedRun(&carriedRun);
+    }
+#endif
 }
 
 #undef INVENTORY_GIVE_LOADED_WEAPON
