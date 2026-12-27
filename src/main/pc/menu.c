@@ -615,7 +615,8 @@ static void _pcMenuDrawSettingRow(UiList* list, UiObject* object)
     textDrawUiLine(object, x + 6, y, _pcMenuRowLabel(_gPcMenuCategory, row), list->colorRgb, TEXT_DRAW_OUTLINED, TEXT_ALIGNMENT_LEFT);
     x += _gPcMenuChoiceX;
     choice = _pcMenuRowChoice(_gPcMenuCategory, row, -1);
-    if (list->selectedItemIndex == row) {
+    // No carets around no choice (an action's row: Confirm does it).
+    if (list->selectedItemIndex == row && choice[0] != '\0') {
         textDrawUiLine(object, x, y, _gPcMenuCaretLeft, dim, TEXT_DRAW_OUTLINED, TEXT_ALIGNMENT_LEFT);
         textDrawUiLine(object, x + _gPcMenuCaretWidth + textMeasureLineWidth(choice) + PC_MENU_CARET_GAP_PIXELS, y,
                        _gPcMenuCaretRight, dim, TEXT_DRAW_OUTLINED, TEXT_ALIGNMENT_LEFT);
