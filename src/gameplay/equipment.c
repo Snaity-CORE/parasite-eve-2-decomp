@@ -36,9 +36,12 @@ enum {
 };
 
 #ifdef PC_PORT
-/* The PC port's cheat ([cheats] infinite_ammo): firing spends nothing, as
- * with the save's own cheat mode, without that mode's other effects. */
+/* The PC port's cheat ([cheats] infinite_ammo): 1 ("no_reload") spends
+ * nothing, as with the save's own cheat mode, without that mode's other
+ * effects; 2 ("spare_rounds") empties the magazine but not the carried
+ * stack, so a reload always finds the rounds it takes. */
 extern s32 pc_cheat_infinite_ammo(void);
+enum { PC_AMMO_NO_RELOAD = 1, PC_AMMO_SPARE_ROUNDS = 2 };
 #endif
 
 /// Spends one loaded weapon unit and records its use in the live save.
@@ -53,7 +56,15 @@ static inline void _equipmentConsumeLoadedUnit(u8* loadedQuantity, s32 consumabl
     enum { EQUIPMENT_WEAPON_USE_COUNT_MAX = 999999 };
 
 #ifdef PC_PORT
-    if (pc_cheat_infinite_ammo()) {
+    switch (pc_cheat_infinite_ammo()) {
+    case PC_AMMO_NO_RELOAD:
+        return;
+    case PC_AMMO_SPARE_ROUNDS:
+        /* As below, minus the carried stack. */
+        (*loadedQuantity)--;
+        if (*weaponUseCount < EQUIPMENT_WEAPON_USE_COUNT_MAX) {
+            (*weaponUseCount)++;
+        }
         return;
     }
 #endif
