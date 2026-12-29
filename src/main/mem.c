@@ -16,6 +16,25 @@
 
 static void _memSetActiveHeap(bool auxHeap);
 
+#ifdef PC_PORT
+/* What a failed allocation had to choose from (port/src/libapi.c). */
+extern void pcrt_heap3_stats(void* base, u32* freeBytes, u32* largestBytes);
+
+/// Logs a failed request with its heap's free bytes and largest free block.
+static void _memPcReportFailure(size_t sizeBytes, bool auxHeap)
+{
+    void* heapBase;
+    u32   freeBytes;
+    u32   largestBytes;
+
+    heapBase = auxHeap == true ? gMemActiveAuxHeap : gMemPrimaryHeapBase;
+    pcrt_heap3_stats(heapBase, &freeBytes, &largestBytes);
+    printf("  %d bytes from the %s heap (%d bytes): %d free, largest block %d\n", (s32)sizeBytes,
+           auxHeap == true ? "auxiliary" : "primary", auxHeap == true ? (s32)gMemActiveAuxHeapBytes : MEMORY_PRIMARY_HEAP_BYTES,
+           (s32)freeBytes, (s32)largestBytes);
+}
+#endif
+
 // `_freep` is exported by libapi: the block within a heap that `malloc3`
 // and `free3` begin their search from. `InitHeap3` sets it to the heap it
 // initializes, and the two routines move it as that heap's blocks are taken
@@ -187,6 +206,9 @@ void* memCalloc(size_t sizeBytes, bool auxHeap)
         _memClearAllocation(allocation, sizeBytes);
     } else {
         printf("gmalloc2-->NULL\n");
+#ifdef PC_PORT
+        _memPcReportFailure(sizeBytes, auxHeap);
+#endif
     }
     return allocation;
 }
@@ -221,6 +243,9 @@ void* memMalloc(size_t sizeBytes, bool auxHeap)
     allocation = malloc3(sizeBytes);
     if (allocation == NULL) {
         printf("gmalloc-->NULL\n");
+#ifdef PC_PORT
+        _memPcReportFailure(sizeBytes, auxHeap);
+#endif
     }
     return allocation;
 }

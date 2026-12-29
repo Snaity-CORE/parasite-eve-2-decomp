@@ -6,6 +6,9 @@
 #include <psyq/inline_c.h>
 #include <psyq/gtemac.h>
 #include <psyq/libgs.h>
+#ifdef PC_PORT
+#include <psyq/stdio.h>
+#endif
 
 #include "common.h"
 #include "gte.h"
@@ -810,6 +813,12 @@ s32 tmdAllocPrimitiveBuffer(TmdObject* model)
             _tmdInitializeBufferHalves(model);
             allocated = true;
         }
+#ifdef PC_PORT
+        else {
+            /* Who goes without (tools/symbolize.py), after memCalloc's report. */
+            printf("  for a model of %d bytes a half, from %p\n", (s32)model->source->bufferHalfBytes, __builtin_return_address(0));
+        }
+#endif
     }
     return allocated;
 }
