@@ -375,6 +375,9 @@ static s16 _lesserStrangerApplyHit(Task* actorTask)
             damage *= CRITICAL_DAMAGE_MULTIPLIER;
             effectSpawn(EFFECT_CRITICAL_HIT, actorTask->extra.tmd->coords, 0, 0);
         }
+#ifdef PC_PORT
+        damage = pcOneHitDamage(enemy->hp, damage);
+#endif
         enemy->hp -= damage;
         worldCollisionClearContacts(work->hitContacts);
         worldTargetAddReadoutAmount(&enemy->node, damage, 0);

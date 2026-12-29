@@ -1801,6 +1801,9 @@ static void _actor403100ProcessCombatContacts(Task* task)
                         effectSpawn(EFFECT_CRITICAL_HIT, &task->extra.tmd->coords[ACTOR_403100_PART_JAW], ACTOR_403100_VULNERABLE_BURST_STYLE, 0);
                         break;
                 }
+#ifdef PC_PORT
+                appliedDamage = pcOneHitDamage(_gActor403100Enemy->hp, appliedDamage);
+#endif
                 damageAccumulateLifeDrainHp(_gActor403100Enemy, _gActor403100Work->hitContacts[contactIndex].key.value, appliedDamage, 0);
                 worldTargetAddReadoutAmount(&_gActor403100Enemy->node, appliedDamage, 0);
                 hpBits                 = (u16)_gActor403100Enemy->hp - appliedDamage;

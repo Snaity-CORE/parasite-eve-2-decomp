@@ -1129,6 +1129,11 @@ static s32 _actor01100ProcessHits(Enemy* enemy, Task* task, _Actor01100Work* wor
         if ((enemy->reactionFlags & ENEMY_REACTION_DAMAGE_OVER_TIME_BITS) && (damageIsEnemyDamageOverTimeExpired(enemy) != 0)) {
             enemy->reactionFlags &= ENEMY_REACTION_DAMAGE_OVER_TIME_CLEAR;
         }
+#ifdef PC_PORT
+        if (attackKey != 0 && contactDamage != 0) {
+            damage = pcOneHitDamage(work->hp, damage);
+        }
+#endif
         damageAccumulateLifeDrainHp(enemy, (s32)attackKey, (s32)damage, 0);
         worldTargetAddReadoutAmount(&enemy->node, (s32)damage, 0);
         if (work->hp > 0) {

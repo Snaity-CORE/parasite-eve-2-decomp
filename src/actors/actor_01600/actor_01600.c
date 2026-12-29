@@ -1214,6 +1214,9 @@ static void _actor01600ProcessContacts(Task* actor)
                         damage *= 2;
                         effectSpawn(EFFECT_CRITICAL_HIT, actor->extra.tmd->coords + 1, 3, 0);
                     }
+#ifdef PC_PORT
+                    damage = pcOneHitDamage(enemy->hp, damage);
+#endif
                     damageAccumulateLifeDrainHp(enemy, work->bodySphere.contacts[contactIndex].key.value, damage, 0);
                     _actor01600ApplyDamage(actor, damage);
                     hitCooldown = damageGetPlayerAttackHitCooldown(work->bodySphere.contacts[contactIndex].key.value);

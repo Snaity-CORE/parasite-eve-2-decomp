@@ -2062,6 +2062,9 @@ static void _actor04000ApplyAttackHit(Enemy* enemy, Task* task)
         soundId  = ((enemy->placeKey >> ENEMY_PLACE_INDEX_SHIFT) << 8) | ACTOR_04000_HIT_SOUND;
         soundPan = (s8)worldCoordGetOriginAudioPan(task->extra.tmd->coords);
         sndEvtRequestScriptStart(soundId, soundPan, (s8)worldCoordGetOriginAudioDepth(task->extra.tmd->coords));
+#ifdef PC_PORT
+        hitScratch->damage = pcOneHitDamage(enemy->hp, hitScratch->damage);
+#endif
         damageAccumulateLifeDrainHp(enemy, hitScratch->hitKey, hitScratch->damage, 0);
         worldTargetAddReadoutAmount(&enemy->node, hitScratch->damage, 0);
         enemy->hp -= hitScratch->damage;

@@ -948,6 +948,9 @@ static void _helicopterLandingPadNo9ResolveBodyContacts(Task* task)
                         damage = damage * 75 / 100;
                         break;
                 }
+#ifdef PC_PORT
+                damage = pcOneHitDamage(enemy->hp, damage);
+#endif
                 enemy->hp -= damage;
                 worldTargetAddReadoutAmount(&enemy->node, damage, 0);
                 if (enemy->hp <= 0) {

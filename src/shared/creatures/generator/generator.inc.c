@@ -95,6 +95,9 @@ static void _generatorBodyHit(Task* task)
                 scratch->effectOffset.vz = _gGeneratorHitEffectOffsets[work->kind].vz;
                 effectSpawn(EFFECT_CRITICAL_HIT, rootCoord, 0, &scratch->effectOffset);
             }
+#ifdef PC_PORT
+            damage = pcOneHitDamage(enemy->hp, damage);
+#endif
             worldTargetAddReadoutAmount(&enemy->node, damage, 0);
             damageAccumulateLifeDrainHp(enemy, work->contacts[contactIndex].key.value, damage, 0);
             _generatorApplyBodyDamage(task, work, enemy, damage);
@@ -577,6 +580,9 @@ static void _generatorLifeSupportHit(Enemy* enemy, Task* task)
                 damage *= 4;
                 effectSpawn(EFFECT_CRITICAL_HIT, coord, 0, NULL);
             }
+#ifdef PC_PORT
+            damage = pcOneHitDamage(enemy->hp, damage);
+#endif
             worldTargetAddReadoutAmount(&enemy->node, damage, 0);
             enemy->hp -= damage;
             if (enemy->hp <= 0) {

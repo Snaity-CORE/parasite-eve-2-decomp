@@ -701,6 +701,9 @@ static void _actor01500ProcessContacts(Task* actor)
                         damage *= ACTOR_01500_CRITICAL_DAMAGE_MULTIPLIER;
                         effectSpawn(EFFECT_CRITICAL_HIT, actor->extra.tmd->coords, 0, NULL);
                     }
+#ifdef PC_PORT
+                    damage = pcOneHitDamage(((Enemy*)actor->spawnArg2.pointer)->hp, damage);
+#endif
                     worldTargetAddReadoutAmount(&((Enemy*)actor->spawnArg2.pointer)->node, damage, 0);
                     damageAccumulateLifeDrainHp(actor->spawnArg2.pointer, work->contacts[contactIndex].key.value, damage, 0);
                     _actor01500ApplyDamage(actor, damage);

@@ -465,6 +465,9 @@ static void _madChaserApplyContacts(Task* task, s16 ignorePlayerBody)
                         hitAmount = ((u32)attackDamage << 16) >> 14;
                         effectSpawn(EFFECT_CRITICAL_HIT, &task->extra.tmd->coords[3], 0, NULL);
                     }
+#ifdef PC_PORT
+                    hitAmount = pcOneHitDamage(enemy->hp, hitAmount);
+#endif
                     damageAccumulateLifeDrainHp(enemy, work->contacts[contactIndex].key.value, hitAmount, 0);
                     worldTargetAddReadoutAmount(&enemy->node, hitAmount, 0);
                     enemy->hp -= hitAmount;

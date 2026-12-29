@@ -2923,6 +2923,9 @@ static void _actor400600ApplyBodyContacts(Task* task)
                         hitHp = ((u32)baseHitHp << ACTOR_400600_HIT_HP_PACK_SHIFT) >> ACTOR_400600_CRITICAL_HP_SCALE_SHIFT;
                         effectSpawn(EFFECT_CRITICAL_HIT, &task->extra.tmd->coords[3], 0, NULL);
                     }
+#ifdef PC_PORT
+                    hitHp = pcOneHitDamage(enemy->hp, hitHp);
+#endif
                     damageAccumulateLifeDrainHp(enemy, work->bodyContacts[contactIndex].key.value, hitHp, 0);
                     worldTargetAddReadoutAmount(&enemy->node, hitHp, 0);
                     enemy->hp -= hitHp;

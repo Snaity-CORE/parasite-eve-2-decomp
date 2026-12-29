@@ -2907,6 +2907,9 @@ static void _actor403600ProcessContacts(Task* task)
                 }
             }
         }
+#ifdef PC_PORT
+        damage = pcOneHitDamage(enemy->hp, damage);
+#endif
         if (task != _gActor403600BossTask) {
             damageAccumulateLifeDrainHp(enemy, work->hitContacts[contactIndex].key.value, damage, 0);
             // This tests row-index bit 3; the intended attack grouping is unproven.

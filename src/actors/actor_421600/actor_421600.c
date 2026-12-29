@@ -1594,6 +1594,9 @@ static void _desertChaserDamage(Task* task)
             }
             // Water Tower doubles direct HP loss after critical effects and Life Drain accounting.
             scratch->damage = scratch->damage * 2;
+#ifdef PC_PORT
+            scratch->damage = pcOneHitDamage(enemy->hp, scratch->damage);
+#endif
             enemy->hp       = (s16)((u16)enemy->hp - (u16)scratch->damage);
             worldTargetAddReadoutAmount(&enemy->node, scratch->damage, 0);
             accumulatedDamage  = work->recentDamage + (u16)scratch->damage;

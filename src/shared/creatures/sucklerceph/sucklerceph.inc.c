@@ -247,6 +247,9 @@ static void _sucklercephContacts(Task* task)
                         work->deathPhase    = SUCKLERCEPH_DEATH_PHASE_COUNTDOWN;
                         enemy->hp           = SUCKLERCEPH_CRITICAL_DEATH_HP;
                     } else {
+#ifdef PC_PORT
+                        attackDamage = pcOneHitDamage(enemy->hp, attackDamage);
+#endif
                         damageAccumulateLifeDrainHp(enemy, work->contacts[contactIndex].key.value, attackDamage, 0);
                         _sucklercephTakeDamage(task, attackDamage);
                         attackReaction = damageGetPlayerAttackReaction(work->contacts[contactIndex].key.value) & SUCKLERCEPH_REACTION_LOW_MASK;

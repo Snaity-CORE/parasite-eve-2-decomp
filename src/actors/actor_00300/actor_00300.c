@@ -1226,6 +1226,9 @@ static void _actor00300ResolveContacts(Task* task)
                     work->hitDamage *= ACTOR_00300_CRITICAL_MULTIPLIER;
                     effectSpawn(EFFECT_CRITICAL_HIT, &task->extra.tmd->coords[ACTOR_00300_HIT_PART], 0, NULL);
                 }
+#ifdef PC_PORT
+                work->hitDamage = pcOneHitDamage(enemy->hp, work->hitDamage);
+#endif
                 damageAccumulateLifeDrainHp(enemy, work->hitContacts[contactIndex].key.value, work->hitDamage, 0);
                 worldTargetAddReadoutAmount(&enemy->node, work->hitDamage, 0);
                 enemy->hp -= work->hitDamage;

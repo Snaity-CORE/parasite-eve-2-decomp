@@ -90,6 +90,9 @@ static void _gluttonHitGroup0(Task* task)
         }
 #endif
         scratch->damage *= 2;
+#ifdef PC_PORT
+        scratch->damage = pcOneHitDamage(host->hp, scratch->damage);
+#endif
         damageAccumulateLifeDrainHp(host, scratch->attackKey, scratch->damage, 0);
         host->hp -= scratch->damage;
         worldTargetAddReadoutAmount(&host->node, scratch->damage, 0);
@@ -285,6 +288,9 @@ static void _gluttonHitGroups1To2(Task* task)
         }
 
         // Apply this target's damage before recording the contact bearing.
+#ifdef PC_PORT
+        scratch->damage = pcOneHitDamage(host->hp, scratch->damage);
+#endif
         damageAccumulateLifeDrainHp(host, scratch->attackKey, scratch->damage, 0);
         host->hp -= scratch->damage;
         worldTargetAddReadoutAmount(&work->escorts[3]->node, scratch->damage, 0);

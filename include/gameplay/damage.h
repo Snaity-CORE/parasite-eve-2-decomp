@@ -6,6 +6,10 @@
 #include "gameplay/collision.h"
 #include "gameplay/enemy.h"
 
+#ifdef PC_PORT
+#include "gameplay/cheat_damage.h"
+#endif
+
 /// Computes weapon or Parasite Energy HP damage from a category-2 attack key.
 ///
 /// Category 2 keys are accepted; other categories return 0 without a random

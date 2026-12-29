@@ -679,6 +679,9 @@ static void _actor02400ResolveBodyContacts(Task* task)
                         effectSpawn(EFFECT_CRITICAL_HIT, rootCoord, ACTOR_02400_HIT_BURST_STYLE, NULL);
                         break;
                 }
+#ifdef PC_PORT
+                damage = pcOneHitDamage(enemy->hp, damage);
+#endif
                 readoutDamage = damage;
                 damageAccumulateLifeDrainHp(task->spawnArg2.pointer, work->bodyContacts[contactIndex].key.value, readoutDamage, 0);
                 readoutEnemy = task->spawnArg2.pointer;

@@ -773,6 +773,9 @@ static void _actor02100UpdateCombatContacts(Task* task)
                     damage *= ACTOR_02100_CRITICAL_DAMAGE_MULTIPLIER;
                     effectSpawn(EFFECT_CRITICAL_HIT, rootCoord, 0, 0);
                 }
+#ifdef PC_PORT
+                damage = pcOneHitDamage(enemy->hp, damage);
+#endif
                 enemy->hp -= damage;
                 worldTargetAddReadoutAmount(&enemy->node, damage, 0);
                 work->hitThisTick = 1;

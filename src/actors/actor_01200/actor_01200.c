@@ -1266,6 +1266,9 @@ static void _actor01200ApplyHit(Enemy* enemy, Task* task)
         hit->hitYaw = relativeYaw;
         hit->hitYaw = _actorAngleNormalizeYaw(relativeYaw);
         _actor01200SpawnHitEffect(task, hit->hitYaw, hit->hitKey);
+#ifdef PC_PORT
+        hit->damage = pcOneHitDamage(enemy->hp, hit->damage);
+#endif
         worldTargetAddReadoutAmount(&enemy->node, hit->damage, 0);
         enemy->hp -= hit->damage;
         if (enemy->hp <= 0) {

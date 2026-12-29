@@ -3721,6 +3721,9 @@ static void _akropolisBridgeEnemyApplyHit(Task* task, u32 attackKey)
             damage *= CRITICAL_DAMAGE_FACTOR;
             effectSpawn(EFFECT_CRITICAL_HIT, &task->extra.tmd->coords[1], 0, NULL);
         }
+#ifdef PC_PORT
+        damage = pcOneHitDamage(work->hp, damage);
+#endif
         _akropolisBridgeEnemyAccountHitHp(work, enemy, attackKey, damage);
         if (work->hp > 0) {
             return;

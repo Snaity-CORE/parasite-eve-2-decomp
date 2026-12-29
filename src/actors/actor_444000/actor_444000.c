@@ -4567,6 +4567,9 @@ body:
     } else {
         hitScratch->damage = reducedDamage;
     }
+#ifdef PC_PORT
+    hitScratch->damage = pcOneHitDamage(host->hp, hitScratch->damage);
+#endif
     damageAccumulateLifeDrainHp(host, hitScratch->attackKey, hitScratch->damage, 0);
     host->hp             -= hitScratch->damage;
     work->groups3To5Pool -= hitScratch->damage;

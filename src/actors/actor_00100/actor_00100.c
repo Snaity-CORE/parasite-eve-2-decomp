@@ -1444,6 +1444,9 @@ static void _desertChaserDamage(Task* task)
                     scratch->criticalEffect = ACTOR00100_CRITICAL_EFFECT_VULNERABLE;
                 }
             }
+#ifdef PC_PORT
+            scratch->damage = pcOneHitDamage(enemy->hp, scratch->damage);
+#endif
             damageAccumulateLifeDrainHp(enemy, scratch->hitKey, scratch->damage, 0);
             criticalStyle = scratch->criticalEffect;
             if (criticalStyle != ACTOR00100_CRITICAL_EFFECT_NONE) {

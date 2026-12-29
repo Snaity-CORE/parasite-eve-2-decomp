@@ -170,6 +170,9 @@ static void _golemKnightBishopTakeHits(Task* task)
                         effectSpawn(EFFECT_CRITICAL_HIT, &task->extra.tmd->coords[3], 0, NULL);
                     }
                 }
+#ifdef PC_PORT
+                damage = pcOneHitDamage(enemy->hp, damage);
+#endif
                 worldTargetAddReadoutAmount(&enemy->node, damage, 0);
                 damageAccumulateLifeDrainHp(enemy, work->hurtContacts[contactIndex].key.value, damage, 0);
                 enemy->hp             -= damage;

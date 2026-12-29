@@ -824,6 +824,9 @@ static void _actor521100ResolveContacts(Task* task)
                 sndEvtRequestScriptStart((s32)soundScript, staggerPan, audioDepth);
                 break;
         }
+#ifdef PC_PORT
+        damage = pcOneHitDamage(enemy->hp, damage);
+#endif
         damageAccumulateLifeDrainHp(enemy, work->bodyContacts[contactIndex].key.value, (s32)damage, 0);
         worldTargetAddReadoutAmount(&enemy->node, (s32)damage, 0);
         enemy->hp = (u16)enemy->hp - damage;

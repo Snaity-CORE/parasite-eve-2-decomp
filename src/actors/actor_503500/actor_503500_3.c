@@ -1590,6 +1590,9 @@ static inline void _actor503500HandleHit(Task* task, Actor503500Work* work, Enem
         damage *= ACTOR_503500_CRITICAL_HIT_DAMAGE_MULTIPLIER;
         effectSpawn(EFFECT_CRITICAL_HIT, coord, 0, NULL);
     }
+#ifdef PC_PORT
+    damage = pcOneHitDamage(enemy->hp, damage);
+#endif
     damageAccumulateLifeDrainHp(enemy, attackKey, damage, 0);
     enemy->hp -= damage;
     worldTargetAddReadoutAmount(&enemy->node, damage, 0);
@@ -3375,6 +3378,9 @@ static inline void _actor503500PinkFlashEmitterHandleHit(Task* task, _Actor50350
         damage     *= ACTOR_503500_CRITICAL_HIT_DAMAGE_MULTIPLIER;
         criticalHit = 1;
     }
+#ifdef PC_PORT
+    damage = pcOneHitDamage(enemy->hp, damage);
+#endif
     damageAccumulateLifeDrainHp(enemy, attackKey, damage, 0);
     worldTargetAddReadoutAmount(&enemy->node, damage, 0);
     enemy->hp -= damage;
@@ -4357,6 +4363,9 @@ static inline void _actor503500LargeChainHandleHit(Task* task, _Actor503500Large
         damage     *= ACTOR_503500_CRITICAL_HIT_DAMAGE_MULTIPLIER;
         criticalHit = 1;
     }
+#ifdef PC_PORT
+    damage = pcOneHitDamage(enemy->hp, damage);
+#endif
     damageAccumulateLifeDrainHp(enemy, attackKey, damage, 0);
     worldTargetAddReadoutAmount(&enemy->node, damage, 0);
     enemy->hp -= damage;

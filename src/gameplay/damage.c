@@ -231,16 +231,8 @@ static u16 _gDamageDistanceBandClasses[16] = {
 };
 
 #ifdef PC_PORT
-/* The PC port's cheats (pe2.toml [cheats]): every hit of the player's kills,
- * and the player takes none. Enemies multiply the damage afterwards (up to
- * ten times: the cafeteria Stranger's critical hit from behind) and take it
- * from their health in 16 bits, so it is at most 32767 / 10: more would
- * wrap around and leave them with more health (9999 critical left the
- * cafeteria Stranger 15891). It is more than any enemy has but the few
- * bosses of 3000 to 3500, which take a second hit or a critical one. */
-extern s32 pc_cheat_one_hit_kill(void);
+/* One-hit kills are resolved by each victim after its multipliers. */
 extern s32 pc_cheat_infinite_hp(void);
-enum { DAMAGE_PC_ONE_HIT_KILL = 3276 };
 #endif
 
 u32 damageComputePlayerAttack(u32 attackKey, u32 playerDistance, s32 scaledReaction, s32 reactionScale)
@@ -360,11 +352,6 @@ u32 damageComputePlayerAttack(u32 attackKey, u32 playerDistance, s32 scaledReact
 
         damage = damage * gDamageAttackDifficultyPercent[gSceneCombatState.difficulty] / 100;
     }
-#ifdef PC_PORT
-    if (pc_cheat_one_hit_kill()) {
-        damage = DAMAGE_PC_ONE_HIT_KILL;
-    }
-#endif
     return damage;
 }
 

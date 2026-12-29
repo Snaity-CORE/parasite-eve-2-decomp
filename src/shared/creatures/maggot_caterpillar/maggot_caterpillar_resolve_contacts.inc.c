@@ -114,6 +114,11 @@ static void _maggotCaterpillarResolveContacts(Task* actor)
                             effectSpawn(EFFECT_CRITICAL_HIT, actor->extra.tmd->coords + 1, 0, NULL);
                         }
                     }
+#ifdef PC_PORT
+                }
+                hitDamage = pcOneHitDamage(enemy->hp, hitDamage);
+                if (result == 0) {
+#endif
                     damageAccumulateLifeDrainHp(enemy, work->bodyContacts[contactIndex].key.value, hitDamage, 0);
                 }
                 // Preserve signed-halfword damage truncation and HP arithmetic.

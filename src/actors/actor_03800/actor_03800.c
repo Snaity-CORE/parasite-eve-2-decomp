@@ -735,6 +735,9 @@ static void _actor03800ProcessContacts(Task* task)
                         damage *= ACTOR_03800_OVERTURNED_MULTIPLIER;
                         effectSpawn(EFFECT_CRITICAL_HIT, rootCoord, ACTOR_03800_CRITICAL_EFFECT_OVERTURNED, NULL);
                     }
+#ifdef PC_PORT
+                    damage = pcOneHitDamage(enemy->hp, damage);
+#endif
                     worldTargetAddReadoutAmount(&enemy->node, damage, 0);
                     damageAccumulateLifeDrainHp(enemy, work->hitContacts[contactIndex].key.value, damage, 0);
                     enemy->hp -= damage;

@@ -1871,6 +1871,9 @@ static void _shootingGalleryTargetsApplyTargetHits(Task* task)
                 _shootingGalleryTargetsMeasureTargetPlayerDistance(task);
                 damage            = damageComputePlayerAttack(work->contacts[contactIndex].key.value, work->playerDistance, 0, 0);
                 work->hitCooldown = damageGetPlayerAttackHitCooldown(work->contacts[contactIndex].key.value);
+#ifdef PC_PORT
+                damage = pcOneHitDamage(enemy->hp, damage);
+#endif
                 work->hitDamage   = damage;
                 worldTargetAddReadoutAmount(&enemy->node, damage, 0);
                 enemy->hp -= damage;

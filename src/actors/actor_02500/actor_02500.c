@@ -720,6 +720,9 @@ static void _actor02500ResolveContacts(Task* actor)
                             effectSpawn(EFFECT_CRITICAL_HIT, rootCoord, ACTOR_02500_CRITICAL_EFFECT_STYLE, NULL);
                         }
                     }
+#ifdef PC_PORT
+                    damage = pcOneHitDamage(enemy->hp, damage);
+#endif
                     damageAccumulateLifeDrainHp(enemy, work->hitContacts[contactIndex].key.value, damage, 0);
                     worldTargetAddReadoutAmount(&enemy->node, damage, 0);
                     enemy->hp -= damage;

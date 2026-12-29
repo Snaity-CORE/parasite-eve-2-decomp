@@ -1021,6 +1021,9 @@ static void _actor07000SlouchContacts(Task* task)
                         effectSpawn(EFFECT_CRITICAL_HIT, task->extra.tmd->coords, ACTOR_07000_SLOUCH_CRITICAL_FLASH_STYLE, NULL);
                         hitDamage *= 4;
                     }
+#ifdef PC_PORT
+                    hitDamage = pcOneHitDamage(enemy->hp, hitDamage);
+#endif
                     damageAccumulateLifeDrainHp(enemy, work->contacts[contactIndex].key.value, (s32)hitDamage, 0);
                     _actor07000SlouchTakeDamage(task, (s32)hitDamage);
                     hitReaction = damageGetPlayerAttackReaction(work->contacts[contactIndex].key.value) & 0xFFFF;

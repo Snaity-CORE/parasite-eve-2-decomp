@@ -1717,6 +1717,9 @@ static void _cafeteriaBossStrangerApplyDamage(Task* task)
             scratch->damage >>= 1;
         }
         // Credit drain and record damage before composing the current hit bearing.
+#ifdef PC_PORT
+        scratch->damage = pcOneHitDamage(enemy->hp, scratch->damage);
+#endif
         _cafeteriaBossStrangerAccountAttackDamage(enemy, scratch);
         task->extra.tmd->coords->composeStamp = GRAPHICS_COORD_DIRTY;
         actorRenderComposeCoord(task->extra.tmd->coords);

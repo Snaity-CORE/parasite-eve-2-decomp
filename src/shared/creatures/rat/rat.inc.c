@@ -122,6 +122,9 @@ static void _ratContacts(Task* actor)
                         hitDamage *= RAT_CRITICAL_DAMAGE_SCALE;
                         effectSpawn(EFFECT_CRITICAL_HIT, actor->extra.tmd->coords, 0, NULL);
                     }
+#ifdef PC_PORT
+                    hitDamage = pcOneHitDamage(enemy->hp, hitDamage);
+#endif
                     worldTargetAddReadoutAmount(&((Enemy*)actor->spawnArg2.pointer)->node, hitDamage, 0);
                     damageAccumulateLifeDrainHp(actor->spawnArg2.pointer, work->hitContacts[contactIndex].key.value, hitDamage, 0);
                     enemy->hp -= hitDamage;

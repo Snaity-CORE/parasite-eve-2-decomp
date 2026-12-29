@@ -789,6 +789,9 @@ static void _actor105100TakeHits(Task* task)
                 shieldSound = ((((Enemy*)task->spawnArg2.pointer)->placeKey >> ENEMY_PLACE_INDEX_SHIFT) << 8) | ACTOR_105100_SHIELD_HIT_SOUND;
                 sndEvtRequestScriptStart(shieldSound, (s8)worldCoordGetOriginAudioPan(rootCoord), (s8)worldCoordGetOriginAudioDepth(rootCoord));
             }
+#ifdef PC_PORT
+            damage = pcOneHitDamage(enemy->hp, damage);
+#endif
             worldTargetAddReadoutAmount(&enemy->node, damage, 0);
             if (damage != 0) {
                 switch (damageGetPlayerAttackReaction(work->hitContacts[contactIndex].key.value) & 0xFFFF) {

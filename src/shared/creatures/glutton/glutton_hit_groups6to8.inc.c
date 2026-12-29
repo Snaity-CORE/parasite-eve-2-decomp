@@ -126,6 +126,9 @@ static void _gluttonHitGroups6To8(Task* task)
         } else {
             scratch->damage = reducedDamage;
         }
+#ifdef PC_PORT
+        scratch->damage = pcOneHitDamage(host->hp, scratch->damage);
+#endif
         damageAccumulateLifeDrainHp(host, scratch->attackKey, scratch->damage, 0);
 #if GLUTTON_ROOM == GLUTTON_INCINERATOR
         worldTargetAddReadoutAmount(&work->escorts[1]->node, scratch->damage, 0);

@@ -346,6 +346,9 @@ static void _skullStalkerProcessContacts(Task* task)
                 if (damageRollCriticalHit(task->spawnArg2.pointer, work->bodyContacts[contactIndex].key.value, 0) != 0) {
                     damage *= 4;
                 }
+#ifdef PC_PORT
+                damage = pcOneHitDamage(enemy->hp, damage);
+#endif
                 damageAccumulateLifeDrainHp(enemy, work->bodyContacts[contactIndex].key.value, damage, 0);
                 worldTargetAddReadoutAmount(&enemy->node, damage, 0);
                 if (damage != 0) {

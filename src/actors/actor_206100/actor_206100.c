@@ -1021,6 +1021,9 @@ static void _actor206100TakeHits(Task* task)
                         effectSpawn(EFFECT_CRITICAL_HIT, &task->extra.tmd->coords[work->targetPart], 2, 0);
                         break;
                 }
+#ifdef PC_PORT
+                hpDamage = pcOneHitDamage(enemy->hp, hpDamage);
+#endif
                 damageAccumulateLifeDrainHp(enemy, work->hitContacts[contactIndex].key.value, hpDamage, 0);
                 worldTargetAddReadoutAmount(&enemy->node, hpDamage, 0);
                 enemy->hp -= hpDamage;

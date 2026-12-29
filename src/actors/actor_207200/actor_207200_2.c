@@ -900,6 +900,9 @@ static void _actor207200CreepingStrangerScanContacts(Task* task)
                     work->hitCooldown = contactValue;
                 }
                 if (work->headLost != 0 && task->killCountdown == 0) {
+#ifdef PC_PORT
+                    contactMagnitude = pcOneHitDamage(enemy->hp, contactMagnitude);
+#endif
                     worldTargetAddReadoutAmount(&enemy->node, contactMagnitude, 0);
                     if (contactMagnitude != 0) {
                         task->state++;
@@ -966,6 +969,9 @@ static void _actor207200CreepingStrangerScanContacts(Task* task)
                                                    scratch->delta.vector.vz * scratch->delta.vector.vz);
             hitReaction              = damageGetPlayerAttackReaction(work->headContacts[contactIndex].key.value);
             contactMagnitude         = damageComputePlayerAttack(work->headContacts[contactIndex].key.value, contactMagnitude, 0, 0);
+#ifdef PC_PORT
+            contactMagnitude = pcOneHitDamage(enemy->hp, contactMagnitude);
+#endif
             switch ((u16)hitReaction) {
                 case DAMAGE_PLAYER_REACTION_STAGGER:
                 case ACTOR_207200_CREEPING_STRANGER_SHATTER_ATTRIBUTE_4:

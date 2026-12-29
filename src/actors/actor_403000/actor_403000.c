@@ -2466,6 +2466,9 @@ static void _actor403000ApplyDamage(Task* actorTask)
             scratch->hitYaw       = hitBearing - ratan2(-actorTask->extra.tmd->coords->workm.m[2][0], actorTask->extra.tmd->coords->workm.m[2][2]);
             scratch->hitYaw       = _actorAngleNormalizeYaw(scratch->hitYaw);
             _actor403000SpawnHitEffects(actorTask, scratch->hitYaw, scratch->hitKey);
+#ifdef PC_PORT
+            scratch->damage = pcOneHitDamage(enemy->hp, scratch->damage);
+#endif
             _actor403000ApplyHitDamage(work, enemy, scratch);
             if ((work->state == ACTOR_403000_STATE_DROP && actorTask->extra.tmd->coords->coord.t[1] < player->extra.tmd->coords->coord.t[1]) || work->state == ACTOR_403000_STATE_DROP_CATCH || work->state == ACTOR_403000_STATE_AMBUSH || work->playerCaught == 1) {
                 if (enemy->hp <= 0) {

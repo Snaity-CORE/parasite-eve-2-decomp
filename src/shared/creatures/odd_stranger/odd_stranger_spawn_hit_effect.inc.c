@@ -259,6 +259,9 @@ static void _oddStrangerTakeHit(Task* task)
                     }
                 }
             }
+#ifdef PC_PORT
+            hitScratch->damage = pcOneHitDamage(enemy->hp, hitScratch->damage);
+#endif
             damageAccumulateLifeDrainHp(enemy, hitScratch->hitKey, hitScratch->damage, 0);
             enemy->hp -= hitScratch->damage;
             worldTargetAddReadoutAmount(&enemy->node, hitScratch->damage, 0);

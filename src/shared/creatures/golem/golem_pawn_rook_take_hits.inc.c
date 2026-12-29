@@ -188,6 +188,9 @@ static void _golemPawnRookTakeHits(Task* actor)
                 if (work->screamCharges != 0 && (work->hurtContacts[contactIndex].key.value & GOLEM_PAWN_ROOK_HIT_PE_BIT)) {
                     damage >>= 2;
                 }
+#ifdef PC_PORT
+                damage = pcOneHitDamage(enemy->hp, damage);
+#endif
                 worldTargetAddReadoutAmount(&enemy->node, damage, 0);
                 damageAccumulateLifeDrainHp(enemy, work->hurtContacts[contactIndex].key.value, damage, 0);
                 enemy->hp -= damage;

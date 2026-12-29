@@ -243,6 +243,9 @@ static void _mothContacts(Task* task)
             if (attackDamage == 0) {
                 attackDamage = 1;
             }
+#ifdef PC_PORT
+            attackDamage = pcOneHitDamage(((Enemy*)task->spawnArg2.pointer)->hp, attackDamage);
+#endif
             worldTargetAddReadoutAmount(&((Enemy*)task->spawnArg2.pointer)->node, attackDamage, 0);
             damageAccumulateLifeDrainHp(task->spawnArg2.pointer, work->hitContacts[0].key.value, attackDamage, 0);
             ((Enemy*)task->spawnArg2.pointer)->hp = 0;

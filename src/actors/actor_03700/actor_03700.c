@@ -854,6 +854,9 @@ static void _actor03700ProcessContacts(Task* task, TmdObject* unusedModel, s32 u
                 } else {
                     work->deathEffect = (damageGetPlayerAttackEffectId(contactKey)) == EFFECT_HIT_KIND_SPARK_BURST;
                 }
+#ifdef PC_PORT
+                hpDamage = pcOneHitDamage(((Enemy*)task->spawnArg2.pointer)->hp, hpDamage);
+#endif
                 worldTargetAddReadoutAmount(&((Enemy*)task->spawnArg2.pointer)->node, hpDamage, 0);
                 damageAccumulateLifeDrainHp(task->spawnArg2.pointer, work->contacts[contactIndex].key.value, hpDamage, 0);
                 if ((s32)hpDamage > 0) {

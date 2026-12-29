@@ -976,6 +976,9 @@ static inline void _actor503500LargeOrbEmitterHandleHit(Task* task, _Actor503500
         damage     *= ACTOR_503500_CRITICAL_HIT_DAMAGE_MULTIPLIER;
         criticalHit = 1;
     }
+#ifdef PC_PORT
+    damage = pcOneHitDamage(enemy->hp, damage);
+#endif
     damageAccumulateLifeDrainHp(enemy, attackKey, damage, 0);
     worldTargetAddReadoutAmount(&enemy->node, damage, 0);
     enemy->hp -= damage;
@@ -1586,6 +1589,9 @@ static inline void _actor503500RearPartHandleHit(Task* task, _Actor503500RearPar
         damage     *= ACTOR_503500_CRITICAL_HIT_DAMAGE_MULTIPLIER;
         criticalHit = 1;
     }
+#ifdef PC_PORT
+    damage = pcOneHitDamage(enemy->hp, damage);
+#endif
     damageAccumulateLifeDrainHp(enemy, attackKey, damage, 0);
     worldTargetAddReadoutAmount(&enemy->node, damage, 0);
     enemy->hp -= damage;
@@ -2036,6 +2042,9 @@ static inline void _actor503500ChainBaseHandleHit(Task* task, _Actor503500ChainB
         damage     *= ACTOR_503500_CRITICAL_HIT_DAMAGE_MULTIPLIER;
         criticalHit = 1;
     }
+#ifdef PC_PORT
+    damage = pcOneHitDamage(enemy->hp, damage);
+#endif
     damageAccumulateLifeDrainHp(enemy, attackKey, damage, 0);
     worldTargetAddReadoutAmount(&enemy->node, damage, 0);
     enemy->hp -= damage;
@@ -2669,6 +2678,9 @@ static inline void _actor503500SmallOrbEmitterHandleHit(Task* task, _Actor503500
         damage     *= ACTOR_503500_CRITICAL_HIT_DAMAGE_MULTIPLIER;
         criticalHit = 1;
     }
+#ifdef PC_PORT
+    damage = pcOneHitDamage(enemy->hp, damage);
+#endif
     damageAccumulateLifeDrainHp(enemy, attackKey, damage, 0);
     worldTargetAddReadoutAmount(&enemy->node, damage, 0);
     enemy->hp -= damage;
@@ -3206,6 +3218,9 @@ static inline void _actor503500YellowFlashEmitterHandleHit(Task* task, _Actor503
         damage     *= ACTOR_503500_CRITICAL_HIT_DAMAGE_MULTIPLIER;
         criticalHit = 1;
     }
+#ifdef PC_PORT
+    damage = pcOneHitDamage(enemy->hp, damage);
+#endif
     damageAccumulateLifeDrainHp(enemy, attackKey, damage, 0);
     worldTargetAddReadoutAmount(&enemy->node, damage, 0);
     enemy->hp -= damage;
@@ -4298,6 +4313,9 @@ static inline void _actor503500LungingChainHandleHit(Task* task, _Actor503500Lun
         damage     *= ACTOR_503500_CRITICAL_HIT_DAMAGE_MULTIPLIER;
         criticalHit = 1;
     }
+#ifdef PC_PORT
+    damage = pcOneHitDamage(enemy->hp, damage);
+#endif
     damageAccumulateLifeDrainHp(enemy, attackKey, damage, 0);
     worldTargetAddReadoutAmount(&enemy->node, damage, 0);
     enemy->hp -= damage;
@@ -5462,6 +5480,9 @@ static inline void _actor503500ArmHandleHit(Task* task, _Actor503500ArmWork* wor
         damage *= ACTOR_503500_CRITICAL_HIT_DAMAGE_MULTIPLIER;
         hitKind = ACTOR_503500_ARM_HIT_CRITICAL;
     }
+#ifdef PC_PORT
+    damage = pcOneHitDamage(enemy->hp, damage);
+#endif
     damageAccumulateLifeDrainHp(enemy, attackKey, damage, 0);
     remainingHp = enemy->hp - damage;
     enemy->hp   = remainingHp;

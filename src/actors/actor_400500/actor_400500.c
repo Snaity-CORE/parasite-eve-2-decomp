@@ -1911,6 +1911,9 @@ static void _actor400500TakeDamage(Task* task)
                     hpDamage = ((u32)baseDamage << 16) >> 14;
                     effectSpawn(EFFECT_CRITICAL_HIT, &task->extra.tmd->coords[ACTOR_400500_PART_BODY], 0, NULL);
                 }
+#ifdef PC_PORT
+                hpDamage = pcOneHitDamage(enemy->hp, hpDamage);
+#endif
                 hpDamage16 = hpDamage;
                 damageAccumulateLifeDrainHp(enemy, work->bodyContacts[contactIndex].key.value, hpDamage16, 0);
                 worldTargetAddReadoutAmount(&enemy->node, hpDamage16, 0);

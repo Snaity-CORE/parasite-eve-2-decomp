@@ -746,6 +746,9 @@ static void _actor205200ScanPartHits(Task* task, s32 unusedArg)
                 damage *= 4;
                 effectSpawn(EFFECT_CRITICAL_HIT, coord, 0, NULL);
             }
+#ifdef PC_PORT
+            damage = pcOneHitDamage(enemy->hp, damage);
+#endif
             worldTargetAddReadoutAmount(&enemy->node, damage, 0);
             enemy->hp -= damage;
             if (enemy->hp <= 0) {

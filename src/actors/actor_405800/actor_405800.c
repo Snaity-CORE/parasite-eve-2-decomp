@@ -2075,6 +2075,9 @@ static inline void _actor405800ApplyPlayerHit(Task* task, _Actor405800IvoryStalk
         hitDamage = (computedDamage << 16) >> 14;
         effectSpawn(EFFECT_CRITICAL_HIT, &task->extra.tmd->coords[ACTOR_405800_PART_BODY], 0, NULL);
     }
+#ifdef PC_PORT
+    hitDamage = pcOneHitDamage(enemy->hp, hitDamage);
+#endif
     damageAccumulateLifeDrainHp(enemy, work->bodyContacts[contactIndex].key.value, hitDamage, 0);
     worldTargetAddReadoutAmount(&enemy->node, hitDamage, 0);
     enemy->hp -= hitDamage;

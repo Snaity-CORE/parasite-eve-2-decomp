@@ -2101,6 +2101,9 @@ static void _actor401300TakeHit(Task* actor)
                     }
                 }
             }
+#ifdef PC_PORT
+            hitScratch->damage = pcOneHitDamage(enemy->hp, hitScratch->damage);
+#endif
             damageAccumulateLifeDrainHp(enemy, hitScratch->hitKey, hitScratch->damage, 0);
             criticalEffectKind = hitScratch->criticalEffect;
             if (criticalEffectKind != ACTOR_401300_CRITICAL_EFFECT_NONE) {

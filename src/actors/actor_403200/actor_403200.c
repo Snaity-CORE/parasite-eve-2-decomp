@@ -4259,6 +4259,9 @@ static void _actor403200HitGroups3To5(Task* hostTask)
         } else {
             scratch->damage = scaledDamage;
         }
+#ifdef PC_PORT
+        scratch->damage = pcOneHitDamage(enemy->hp, scratch->damage);
+#endif
         damageAccumulateLifeDrainHp(enemy, scratch->attackKey, scratch->damage, 0);
         enemy->hp            -= scratch->damage;
         escort3               = work->escorts[3];

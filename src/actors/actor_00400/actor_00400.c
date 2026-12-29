@@ -1449,6 +1449,9 @@ static void _actor00400ApplyContacts(Task* task)
                         effectSpawn(EFFECT_CRITICAL_HIT, &task->extra.tmd->coords[work->targetPart], ACTOR_00400_INCENDIARY_STYLE_CYAN, 0);
                         break;
                 }
+#ifdef PC_PORT
+                damageAmount = pcOneHitDamage(enemy->hp, damageAmount);
+#endif
                 damageAccumulateLifeDrainHp(enemy, work->hitContacts[contactIndex].key.value, damageAmount, 0);
                 worldTargetAddReadoutAmount(&enemy->node, damageAmount, 0);
                 enemy->hp -= damageAmount;
